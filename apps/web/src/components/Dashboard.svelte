@@ -8,7 +8,7 @@
     onGoLanding: () => void;
     onOpenProject: (id: string) => void;
     onCreateFromTemplate: (
-      templateId: 'blank' | 'demo' | 'slides-deck' | 'login-mobile' | 'web-dashboard'
+      templateId: 'blank' | 'demo' | 'slides-deck' | 'studio-3d' | 'login-mobile' | 'web-dashboard'
     ) => void;
     onImportJsonFile: (file: File) => void;
     onToggleStar: (id: string) => void;
@@ -43,12 +43,13 @@
   let importInputEl = $state<HTMLInputElement | undefined>(undefined);
 
   const STARTER_CARDS: {
-    id: 'blank' | 'demo' | 'slides-deck' | 'login-mobile' | 'web-dashboard';
+    id: 'blank' | 'demo' | 'slides-deck' | 'studio-3d' | 'login-mobile' | 'web-dashboard';
     title: string;
     subtitle: string;
   }[] = [
-    { id: 'blank', title: 'Blank Canvas', subtitle: 'Kanvas kosong tak terbatas' },
+    { id: 'blank', title: 'Blank Canvas', subtitle: 'Kanvas desain tak terbatas' },
     { id: 'slides-deck', title: 'Presentation Deck', subtitle: '4 Slide 16:9 siap presentasi' },
+    { id: 'studio-3d', title: '3D Scene Studio', subtitle: 'Editor objek 3D & material PBR' },
     { id: 'demo', title: 'Mobile App UI', subtitle: '2 Layar + Navigasi interaktif' },
     { id: 'login-mobile', title: 'Mobile Login', subtitle: 'Auto-layout layar masuk' },
     { id: 'web-dashboard', title: 'Web Dashboard', subtitle: 'Layout desktop 960×600' }
@@ -285,6 +286,11 @@
                     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
                       <rect x="1.8" y="3" width="12.4" height="8.5" rx="1.2" />
                       <path d="M5 13.5h6M8 11.5v2" />
+                    </svg>
+                  {:else if tpl.id === 'studio-3d'}
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                      <path d="M8 1.8L13.5 5v6L8 14.2 2.5 11V5L8 1.8z" />
+                      <path d="M8 14.2V8.2M8 8.2L13.5 5M8 8.2L2.5 5" />
                     </svg>
                   {:else if tpl.id === 'demo'}
                     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">

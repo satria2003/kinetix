@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import Dashboard from './components/Dashboard.svelte';
   import LandingPage from './components/LandingPage.svelte';
+  import Studio3D from './components/Studio3D.svelte';
   import { RustDesignEngine } from './engine/wasmClient';
   import { WebGl2CanvasRenderer } from './engine/webglRenderer';
   import {
@@ -72,7 +73,7 @@
   let renameDraft = $state('');
   let layerSearch = $state('');
   let showLabMenu = $state(false);
-  let studioMode = $state<'design' | 'slides'>('design');
+  let studioMode = $state<'design' | 'slides' | '3d'>('design');
   let showSlideLayoutMenu = $state(false);
   let activeSlideEditId = $state<number | null>(null);
   let ctxMenu = $state<{ x: number; y: number } | null>(null);
@@ -644,8 +645,13 @@
   }
 
   async function createProjectFromTemplate(
-    tplId: 'blank' | 'demo' | 'slides-deck' | 'login-mobile' | 'web-dashboard'
+    tplId: 'blank' | 'demo' | 'slides-deck' | 'studio-3d' | 'login-mobile' | 'web-dashboard'
   ) {
+    if (tplId === 'studio-3d') {
+      studioMode = '3d';
+      viewScreen = 'editor';
+      return;
+    }
     if (!engine) return;
     const id = generateProjectId();
     let title = 'Untitled';
@@ -1561,9 +1567,34 @@
   />
 {/if}
 
+{#if viewScreen === 'editor' && studioMode === '3d'}
+  <Studio3D
+    {theme}
+    onToggleTheme={toggleTheme}
+    onBackDashboard={backToDashboard}
+    onSwitchMode={(m) => {
+      studioMode = m;
+      if (m === 'slides' && engine) {
+        framesList = engine.getFrames();
+      }
+      if (m !== '3d') {
+        tick().then(() => {
+          requestAnimationFrame(() => {
+            if (!engine || !stageEl) return;
+            const r = stageEl.getBoundingClientRect();
+            stageSize = { w: r.width || 1280, h: r.height || 760 };
+            engine.resizeViewport(r.width, r.height);
+            syncUiIfNeeded(true);
+          });
+        });
+      }
+    }}
+  />
+{/if}
+
 <div
   class={['studio-shell', presentMode && 'is-presenting']}
-  style={viewScreen !== 'editor' ? 'display: none;' : ''}
+  style={viewScreen !== 'editor' || studioMode === '3d' ? 'display: none;' : ''}
 >
   <!-- TOPBAR (Hidden in Fullscreen Presentation Mode — replaced by auto-hiding floating pill!) -->
   {#if !presentMode}
@@ -1589,7 +1620,7 @@
         />
       </div>
 
-      <div class="mode-switch" title="Beralih antara UI Design & Presentation Slides">
+      <div class="mode-switch" title="Beralih antara Design, Slides & 3D Studio">
         <button
           class={['mode-switch-btn', studioMode === 'design' && 'active']}
           onclick={() => (studioMode = 'design')}
@@ -1609,6 +1640,12 @@
           }}
         >
           Slides
+        </button>
+        <button
+          class={['mode-switch-btn', studioMode === '3d' && 'active']}
+          onclick={() => (studioMode = '3d')}
+        >
+          3D
         </button>
       </div>
 
