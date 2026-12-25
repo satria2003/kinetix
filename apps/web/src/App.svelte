@@ -1554,7 +1554,7 @@
 
       <button
         class="action-btn primary"
-        title="Play Demo Presentasi (seperti PPT & Figma Prototype)"
+        title="Play Demo Presentasi Interaktif"
         onclick={startPlayDemo}
       >
         <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
@@ -2091,21 +2091,17 @@
         <div class="telemetry-hud">
           <span>{fps} fps</span>
           <span>|</span>
-          <span>{(ui?.total_nodes ?? 0).toLocaleString('id-ID')} nodes</span>
-          <span>|</span>
-          <span>{gpuDrawCalls} draws</span>
-          <span>|</span>
-          <span>{vramCachedHit ? 'vram' : 'sync'}</span>
+          <span>{(ui?.total_nodes ?? 0).toLocaleString('id-ID')} layers</span>
           <span>|</span>
           <button
             class="telemetry-mcp-btn"
             style={mcpStatus === 'connected' ? 'color: var(--status-ok)' : ''}
             title={mcpStatus === 'connected'
-              ? 'Terhubung ke MCP Server lokal'
-              : 'Klik untuk mencoba konek ulang ke MCP Server (ws://127.0.0.1:43110)'}
+              ? 'Terhubung ke AI Agent'
+              : 'Klik untuk mencoba menyambungkan ulang AI Agent'}
             onclick={() => mcpBridge?.reconnect()}
           >
-            mcp: {mcpStatus === 'connected' ? 'connected' : 'idle'}
+            agent: {mcpStatus === 'connected' ? 'connected' : 'ready'}
           </button>
         </div>
       {/if}

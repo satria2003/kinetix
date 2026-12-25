@@ -47,8 +47,8 @@
   }[] = [
     { id: 'blank', title: 'Blank Canvas', subtitle: 'Kanvas kosong tak terbatas' },
     { id: 'demo', title: 'Mobile App Prototype', subtitle: '2 Frame + Link interaktif' },
-    { id: 'login-mobile', title: 'Mobile Login (DSL)', subtitle: 'Auto-layout layar masuk' },
-    { id: 'web-dashboard', title: 'Web Dashboard (DSL)', subtitle: 'Layout desktop 960×600' }
+    { id: 'login-mobile', title: 'Mobile Login', subtitle: 'Auto-layout layar masuk' },
+    { id: 'web-dashboard', title: 'Web Dashboard', subtitle: 'Layout desktop 960×600' }
   ];
 
   let filteredProjects = $derived.by(() => {
@@ -205,8 +205,8 @@
 
     <div class="dash-sidebar-footer">
       <div class="dash-engine-note">
-        <span>Rust WASM + WebGL2</span>
-        <span>Local Workspace</span>
+        <span>Kinetix Studio</span>
+        <span>Personal Workspace</span>
       </div>
     </div>
   </aside>

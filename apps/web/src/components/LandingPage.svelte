@@ -36,11 +36,11 @@
 
   const paletteIds: LandingPaletteId[] = ['prism', 'cyber', 'sunset', 'aurora'];
   const chapters = [
-    { id: '01', name: '3D UI Sculpture' },
-    { id: '02', name: 'GPU Swarm Engine' },
-    { id: '03', name: 'AI Neural MCP' },
-    { id: '04', name: '3D Multi-Device' },
-    { id: '05', name: 'Warp Portal' }
+    { id: '01', name: 'Studio Canvas' },
+    { id: '02', name: 'High Performance' },
+    { id: '03', name: 'Code & AI Agent' },
+    { id: '04', name: 'Multi-Device' },
+    { id: '05', name: 'Get Started' }
   ];
 
   onMount(() => {
@@ -113,13 +113,13 @@
     <div class="landing-nav-left">
       <div class="brand-mark landing-brand-prism">K</div>
       <span class="landing-brand-name">Kinetix</span>
-      <span class="landing-version-tag">5 Interactive 3D Worlds • GLSL</span>
+      <span class="landing-version-tag">Interactive Design Studio</span>
     </div>
 
     <div class="landing-nav-right">
       <span class="landing-telemetry-pill">
         <span class="telemetry-dot"></span>
-        {telemetry.fps} FPS • {telemetry.particles.toLocaleString('id-ID')} GPU Objects
+        {telemetry.fps} FPS • Interactive 3D
       </span>
 
       <button
@@ -163,7 +163,7 @@
   <!-- PERSISTENT FLOATING 3D PLAYGROUND DOCK (Works across all 5 Chapters!) -->
   <div class="landing-floating-dock-wrap">
     <div class="landing-3d-dock">
-      <div class="dock-palette-group" title="Ganti Palet Warna Semua Dunia 3D">
+      <div class="dock-palette-group" title="Ganti Palet Warna">
         {#each paletteIds as pid}
           <button
             class={['dock-palette-btn', activePalette === pid && 'active']}
@@ -228,15 +228,15 @@
       <div class="landing-hero-copy">
         <div class="landing-eyebrow-pill">
           <span class="eyebrow-dot"></span>
-          CHAPTER 01 • RUST + WASM + CUSTOM GLSL
+          CHAPTER 01 • NEXT-GEN DESIGN STUDIO
         </div>
         <h1 class="landing-h1">
-          Desain UI/UX di <span class="landing-h1-prism">Kecepatan GPU.</span>
+          Desain UI/UX <span class="landing-h1-prism">Super Cepat.</span>
         </h1>
         <p class="landing-lead">
-          Studio desain vektor berbasis <strong>Rust → WASM</strong> dengan kanvas WebGL2
-          <strong>300.000+ node</strong>, <em>Declarative Code DSL</em> untuk AI Agent (MCP), dan
-          Play Demo lintas perangkat.
+          Studio desain vektor modern dengan kanvas berkecepatan tinggi hingga
+          <strong>300.000+ elemen</strong>, sinkronisasi kode &amp; AI Agent, serta Play Demo
+          lintas perangkat.
         </p>
 
         <div class="landing-cta-row">
@@ -256,28 +256,26 @@
     <!-- CHAPTER 02: RUST GPU ENGINE — 2,400-INSTANCE MORPHING SWARM -->
     <section class="landing-chapter ch-right">
       <div class="landing-chapter-card card-c1">
-        <span class="feature-num">CHAPTER 02 / RUST + WEBGL2 INSTANCING</span>
+        <span class="feature-num">CHAPTER 02 / ULTRA-FAST CANVAS</span>
         <h2 class="landing-h2">
-          <span class="landing-h1-prism">300.000+ Node</span> Tanpa Stutter.
+          <span class="landing-h1-prism">300.000+ Elemen</span> Tanpa Lag.
         </h2>
         <p class="landing-lead">
-          Di sebelah kiri adalah <strong>2.400 voxel 3D InstancedMesh</strong> yang bermorfosis
-          real-time di GPU — memvisualisasikan <em>Dense Arena Scene Graph</em>,
-          <strong>Spatial Hash Grid O(1)</strong>, dan <strong>Persistent VRAM VBO</strong> milik
-          Kinetix.
+          Dirancang untuk proyek berskala besar dari awal. Geser, perbesar, dan edit ribuan layar
+          maupun komponen sekaligus secara mulus tanpa jeda di kanvas Kinetix.
         </p>
         <div class="chapter-stat-row">
           <div class="chapter-stat">
             <strong>0.004 ms</strong>
-            <span>Pan &amp; Zoom</span>
+            <span>Navigasi Kanvas</span>
           </div>
           <div class="chapter-stat">
             <strong>0.07 ms</strong>
-            <span>O(1) Hit-Test</span>
+            <span>Seleksi Instan</span>
           </div>
           <div class="chapter-stat">
             <strong>144 FPS</strong>
-            <span>Zero Re-Upload</span>
+            <span>Smooth Motion</span>
           </div>
         </div>
         <div class="landing-cta-row">
@@ -291,14 +289,14 @@
     <!-- CHAPTER 03: CODE DSL & AI AGENT — 3D NEURAL CONSTELLATION -->
     <section class="landing-chapter ch-left">
       <div class="landing-chapter-card card-c2">
-        <span class="feature-num">CHAPTER 03 / CODE DSL &amp; MCP AI AGENT</span>
+        <span class="feature-num">CHAPTER 03 / CODE &amp; AI COLLABORATION</span>
         <h2 class="landing-h2">
           Desain Lewat <span class="landing-h1-prism">Kode &amp; AI Agent.</span>
         </h2>
         <p class="landing-lead">
-          Tulis antarmuka dengan <strong>Declarative UI DSL</strong> + <em>2-Pass Auto-Layout</em>,
-          atau hubungkan <strong>VS Code &amp; Antigravity Agent</strong> langsung ke kanvas via
-          WebSocket MCP Bridge — seperti konstelasi neural 3D di sebelah kanan.
+          Bangun tata letak secara otomatis lewat kode deklaratif yang ringkas, atau hubungkan
+          asisten AI favoritmu untuk membaca dan mendesain langsung di kanvas secara
+          <em>real-time</em>.
         </p>
         <pre class="chapter-code-preview"><code>frame "Hero" w=420 h=auto layout=column gap=16 &#123;
   card "KPI" w=fill fill=#00e5ff radius=12
@@ -350,8 +348,8 @@
           Siap Membangun <span class="landing-h1-prism">Masa Depan UI?</span>
         </h2>
         <p class="landing-lead" style="text-align: center; max-width: 520px;">
-          Masuk ke Dashboard proyek bergaya Figma atau langsung lompat ke Canvas Studio bertenaga
-          Rust + WebAssembly sekarang juga.
+          Masuk ke Dashboard proyek atau langsung mulai berkarya di Canvas Studio Kinetix sekarang
+          juga.
         </p>
         <div class="landing-cta-row" style="justify-content: center;">
           <button class="landing-btn-primary landing-btn-prism" onclick={onOpenDashboard}>

@@ -133,7 +133,7 @@ export function createScrollChapters(
   ch2Spin.add(ch2Core);
 
   let morphMode = 0; // 0: Galaxy, 1: Spatial Cube, 2: DNA Helix
-  const morphLabels = ['Galaxy Vortex', 'Spatial Hash Cube', 'DNA Helix'];
+  const morphLabels = ['Galaxy Vortex', 'Matrix Cube', 'DNA Helix'];
   const dummy = new THREE.Object3D();
 
   // ==========================================================================
