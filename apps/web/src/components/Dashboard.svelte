@@ -49,7 +49,7 @@
   }[] = [
     { id: 'blank', title: 'Blank Canvas', subtitle: 'Kanvas kosong tak terbatas' },
     { id: 'slides-deck', title: 'Presentation Deck', subtitle: '4 Slide 16:9 siap presentasi' },
-    { id: 'demo', title: 'Mobile App Prototype', subtitle: '2 Frame + Link interaktif' },
+    { id: 'demo', title: 'Mobile App UI', subtitle: '2 Layar + Navigasi interaktif' },
     { id: 'login-mobile', title: 'Mobile Login', subtitle: 'Auto-layout layar masuk' },
     { id: 'web-dashboard', title: 'Web Dashboard', subtitle: 'Layout desktop 960×600' }
   ];

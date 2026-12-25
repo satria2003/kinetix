@@ -663,7 +663,7 @@
       studioMode = 'slides';
     } else if (tplId === 'demo') {
       engine.resetDemo();
-      title = 'Mobile App Prototype';
+      title = 'Mobile App UI';
       engine.setProjectName(title);
       studioMode = 'design';
     } else {
@@ -1713,67 +1713,6 @@
       >
         Code
       </button>
-
-      <div class="toolbar-dropdown-wrap">
-        <button
-          class={['action-btn', showLabMenu && 'toggle-on']}
-          title="Stress Test & Benchmark Tools"
-          onclick={(e) => {
-            e.stopPropagation();
-            showLabMenu = !showLabMenu;
-            ctxMenu = null;
-          }}
-        >
-          <span>Lab</span>
-          <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4">
-            <path d="M2 3.5l3 3 3-3" />
-          </svg>
-        </button>
-
-        {#if showLabMenu}
-          <!-- svelte-ignore a11y_click_events_have_key_events -->
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div class="toolbar-dropdown-menu" onclick={(e) => e.stopPropagation()}>
-            <button
-              class="dropdown-item-btn"
-              onclick={() => {
-                showLabMenu = false;
-                engine?.spawnStressTest(1000);
-                engine?.zoomToFit();
-                syncUiIfNeeded();
-              }}
-            >
-              <span>Spawn +1.000 Nodes</span>
-              <span class="ctx-shortcut">Perf</span>
-            </button>
-            <button
-              class="dropdown-item-btn"
-              onclick={() => {
-                showLabMenu = false;
-                engine?.spawnStressTest(5000);
-                engine?.zoomToFit();
-                syncUiIfNeeded();
-              }}
-            >
-              <span>Spawn +5.000 Nodes</span>
-              <span class="ctx-shortcut">Stress</span>
-            </button>
-            <div class="dropdown-sep"></div>
-            <button
-              class="dropdown-item-btn danger"
-              onclick={() => {
-                showLabMenu = false;
-                engine?.resetDemo();
-                if (layerListEl) layerListEl.scrollTop = 0;
-                layerScrollTop = 0;
-                syncUiIfNeeded(true);
-              }}
-            >
-              <span>Reset Demo Canvas</span>
-            </button>
-          </div>
-        {/if}
-      </div>
     </div>
 
     <div class="topbar-group">
@@ -2441,25 +2380,6 @@
         </div>
       {/if}
 
-      {#if !presentMode}
-        <div class="telemetry-hud">
-          <span>{fps} fps</span>
-          <span>|</span>
-          <span>{(ui?.total_nodes ?? 0).toLocaleString('id-ID')} layers</span>
-          <span>|</span>
-          <button
-            class="telemetry-mcp-btn"
-            style={mcpStatus === 'connected' ? 'color: var(--status-ok)' : ''}
-            title={mcpStatus === 'connected'
-              ? 'Terhubung ke AI Agent'
-              : 'Klik untuk mencoba menyambungkan ulang AI Agent'}
-            onclick={() => mcpBridge?.reconnect()}
-          >
-            agent: {mcpStatus === 'connected' ? 'connected' : 'ready'}
-          </button>
-        </div>
-      {/if}
-
       {#if ctxMenu && !presentMode}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -2703,24 +2623,19 @@ window.kinetix.getState()`}
               </div>
             </div>
 
-            <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
+            <div style="display:flex; flex-direction:column; gap:6px;">
               <div class="section-title-row">
-                <span>Test JSON-RPC</span>
+                <span>AI Agent Connection</span>
+                <span style={mcpStatus === 'connected' ? 'color: var(--status-ok)' : ''}>
+                  {mcpStatus === 'connected' ? 'Connected' : 'Ready'}
+                </span>
               </div>
-              <textarea
-                class="text-content-box"
-                style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; min-height: 150px;"
-                spellcheck="false"
-                bind:value={sampleRpcJson}
-              ></textarea>
-              <button class="action-btn" onclick={runSampleAgentRpc}>
-                Run RPC Payload
+              <p style="color: var(--text-muted); line-height: 1.5;">
+                Hubungkan asisten AI lokal untuk membaca dan mendesain langsung di kanvas.
+              </p>
+              <button class="action-btn" onclick={() => mcpBridge?.reconnect()}>
+                {mcpStatus === 'connected' ? 'Reconnect Agent' : 'Connect Local Agent'}
               </button>
-              {#if dslStatus}
-                <div class={['code-status', dslStatus.ok ? 'ok' : 'err']}>
-                  {dslStatus.msg}
-                </div>
-              {/if}
             </div>
           </div>
         {/if}

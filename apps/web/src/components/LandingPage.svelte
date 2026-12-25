@@ -117,11 +117,6 @@
     </div>
 
     <div class="landing-nav-right">
-      <span class="landing-telemetry-pill">
-        <span class="telemetry-dot"></span>
-        {telemetry.fps} FPS • Interactive 3D
-      </span>
-
       <button
         class="tool-btn"
         title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
@@ -160,7 +155,7 @@
     {/each}
   </nav>
 
-  <!-- PERSISTENT FLOATING 3D PLAYGROUND DOCK (Works across all 5 Chapters!) -->
+  <!-- COMPACT FLOATING COLOR THEME DOCK -->
   <div class="landing-floating-dock-wrap">
     <div class="landing-3d-dock">
       <div class="dock-palette-group" title="Ganti Palet Warna">
@@ -178,46 +173,12 @@
         {/each}
       </div>
 
-      <div class="dock-sep"></div>
-
-      {#if activeChapter === 0}
-        <div class="dock-control">
-          <span class="dock-label">Explode Z</span>
-          <input
-            type="range"
-            min="0"
-            max="130"
-            value={explodeVal}
-            oninput={(e) => handleExplodeChange(Number((e.currentTarget as HTMLInputElement).value))}
-          />
-          <span class="dock-val">{explodeVal}%</span>
-        </div>
-      {:else if activeChapter === 1}
+      {#if activeChapter === 1}
+        <div class="dock-sep"></div>
         <button class="landing-btn-prism-sm" onclick={handleCycleMorph}>
-          Morph 3D: {morphLabel}
+          Morph: {morphLabel}
         </button>
       {/if}
-
-      <button
-        class={['dock-toggle-btn', autoSpinOn && 'active']}
-        onclick={toggleAutoSpin}
-      >
-        Auto-Orbit
-      </button>
-
-      <button
-        class={['dock-toggle-btn', wireframeOn && 'active']}
-        onclick={toggleWireframe}
-      >
-        Wireframe
-      </button>
-
-      <button
-        class="landing-btn-burst"
-        onclick={() => sceneCtrl?.triggerShockwave()}
-      >
-        Burst &amp; Shockwave
-      </button>
     </div>
   </div>
 
@@ -266,16 +227,16 @@
         </p>
         <div class="chapter-stat-row">
           <div class="chapter-stat">
-            <strong>0.004 ms</strong>
+            <strong>300K+</strong>
+            <span>Elemen / File</span>
+          </div>
+          <div class="chapter-stat">
+            <strong>Instant</strong>
             <span>Navigasi Kanvas</span>
           </div>
           <div class="chapter-stat">
-            <strong>0.07 ms</strong>
-            <span>Seleksi Instan</span>
-          </div>
-          <div class="chapter-stat">
-            <strong>144 FPS</strong>
-            <span>Smooth Motion</span>
+            <strong>Ultra Smooth</strong>
+            <span>Respon Cepat</span>
           </div>
         </div>
         <div class="landing-cta-row">
