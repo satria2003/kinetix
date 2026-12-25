@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "simple-desain": {
+      "command": "node",
+      "args": ["d:\\simple_desain\\apps\\mcp-server\\index.mjs"]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+[package]
+name = "core-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency pure Rust scene graph, spatial hit-testing, layout, history, and vector export engine"
+
+[dependencies]

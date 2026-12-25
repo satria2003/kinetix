@@ -1,0 +1,2 @@
+[target.wasm32-unknown-unknown]
+linker = "d:\\simple_desain\\scripts\\wasm-linker.cmd"

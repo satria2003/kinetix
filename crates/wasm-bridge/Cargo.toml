@@ -1,0 +1,11 @@
+[package]
+name = "wasm-bridge"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-copy WebAssembly FFI & Instanced WebGL2 GPU Render Buffer Builder"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+core-engine = { path = "../core-engine" }

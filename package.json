@@ -1,0 +1,17 @@
+{
+  "name": "simple-desain",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Figma-like UI/UX Design Tool powered by Rust + WebAssembly (WebGL2) + Svelte 5",
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "test:wasm": "node scripts/test-wasm.mjs",
+    "test:mcp": "node scripts/test-mcp.mjs",
+    "mcp": "node apps/mcp-server/index.mjs",
+    "dev": "npm --prefix apps/web run dev",
+    "build": "npm run build:wasm && npm --prefix apps/web run build"
+  },
+  "devDependencies": {
+    "@yowasp/clang": "^22.0.0-git20695-13"
+  }
+}

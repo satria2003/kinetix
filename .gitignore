@@ -1,0 +1,6 @@
+target/
+node_modules/
+dist/
+apps/web/src/wasm-pkg/
+.DS_Store
+*.log
