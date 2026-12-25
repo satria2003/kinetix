@@ -1,9 +1,0 @@
-{
-  "servers": {
-    "simple-desain": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["${workspaceFolder}/apps/mcp-server/index.mjs"]
-    }
-  }
-}

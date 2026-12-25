@@ -42,9 +42,7 @@ kinetix/
 │   ├── web/               # Svelte 5 + Vite + TypeScript + Three.js Studio UI
 │   └── mcp-server/        # Zero-dependency Node.js MCP Stdio Server + WebSocket Bridge
 ├── scripts/               # Build WASM (@yowasp/clang), benchmark WASM, dan tes end-to-end MCP
-├── .vscode/mcp.json       # Konfigurasi MCP siap pakai untuk VS Code
-├── mcp_config.example.json# Contoh konfigurasi MCP untuk Antigravity / Claude
-└── LEARNING_RUST.md       # Panduan belajar Rust lewat kode nyata proyek ini
+└── mcp_config.example.json# Contoh konfigurasi MCP untuk VS Code / Antigravity / Claude
 ```
 
 ---
@@ -82,7 +80,7 @@ npm --prefix apps/web run build
 ---
 
 ## Menghubungkan AI Agent (MCP)
-Konfigurasi siap pakai sudah tersedia di [`.vscode/mcp.json`](./.vscode/mcp.json) dan [`mcp_config.example.json`](./mcp_config.example.json):
+Contoh konfigurasi tersedia di [`mcp_config.example.json`](./mcp_config.example.json):
 ```json
 {
   "mcpServers": {
@@ -94,8 +92,3 @@ Konfigurasi siap pakai sudah tersedia di [`.vscode/mcp.json`](./.vscode/mcp.json
 }
 ```
 Saat tab browser **Kinetix** terbuka, indikator `mcp: connected` di pojok kiri bawah editor akan aktif dan AI Agent dapat langsung membaca maupun menggambar di kanvas.
-
----
-
-## Panduan Belajar Rust
-Baca **[LEARNING_RUST.md](./LEARNING_RUST.md)** untuk panduan terstruktur mempelajari konsep Rust (*Ownership*, *Arena Pattern*, *Spatial Hashing*, *FFI Linear Memory*) langsung dari kode sumber Kinetix.

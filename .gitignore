@@ -2,5 +2,7 @@ target/
 node_modules/
 dist/
 apps/web/src/wasm-pkg/
+.vscode/
+LEARNING_RUST.md
 .DS_Store
 *.log
