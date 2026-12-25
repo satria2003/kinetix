@@ -1224,6 +1224,7 @@
   function handleWheel(e: WheelEvent) {
     if (!engine) return;
     e.preventDefault();
+    if (presentMode) return;
     const { x, y } = canvasCoords(e);
     const scale = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? 400 : 1;
     let dx = e.deltaX * scale;

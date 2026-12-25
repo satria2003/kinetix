@@ -2363,6 +2363,9 @@ textarea {
   grid-template-rows: 1fr;
   z-index: 100;
   background: #090a0e;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
 }
 
 /* Auto-Hiding Floating Presentation Control Pill */
