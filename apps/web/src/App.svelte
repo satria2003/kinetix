@@ -80,6 +80,33 @@
   let isBrowserFullscreen = $state(false);
   let presentHudTimer: ReturnType<typeof setTimeout> | null = null;
 
+  // Hard-lock scroll, trackpad pan, pinch-zoom, and touch-drag during Presentation Mode
+  $effect(() => {
+    if (!presentMode) return;
+    const blockWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    const blockTouch = (e: TouchEvent) => {
+      if ((e.target as HTMLElement | null)?.closest('.present-floating-hud')) return;
+      e.preventDefault();
+    };
+    const blockMiddleMouse = (e: MouseEvent) => {
+      if (e.button === 1) e.preventDefault();
+    };
+    const prevOverscroll = document.documentElement.style.overscrollBehavior;
+    document.documentElement.style.overscrollBehavior = 'none';
+    window.addEventListener('wheel', blockWheel, { passive: false, capture: true });
+    window.addEventListener('touchmove', blockTouch, { passive: false, capture: true });
+    window.addEventListener('mousedown', blockMiddleMouse, { capture: true });
+    return () => {
+      document.documentElement.style.overscrollBehavior = prevOverscroll;
+      window.removeEventListener('wheel', blockWheel, { capture: true });
+      window.removeEventListener('touchmove', blockTouch, { capture: true });
+      window.removeEventListener('mousedown', blockMiddleMouse, { capture: true });
+    };
+  });
+
   function bumpPresentHud() {
     if (!presentMode) return;
     presentHudVisible = true;
@@ -1223,8 +1250,12 @@
 
   function handleWheel(e: WheelEvent) {
     if (!engine) return;
+    if (presentMode) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     e.preventDefault();
-    if (presentMode) return;
     const { x, y } = canvasCoords(e);
     const scale = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? 400 : 1;
     let dx = e.deltaX * scale;
