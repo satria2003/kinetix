@@ -20,6 +20,13 @@
     saveProjects,
     type ProjectRecord
   } from './engine/projectStore';
+  import {
+    SLIDE_LAYOUTS,
+    buildSlideDsl,
+    buildStandaloneDeckHtml,
+    buildStarterDeckDsl,
+    type SlideLayoutId
+  } from './engine/slideTemplates';
   import type {
     FrameItemDto,
     HotspotRectDto,
@@ -65,6 +72,9 @@
   let renameDraft = $state('');
   let layerSearch = $state('');
   let showLabMenu = $state(false);
+  let studioMode = $state<'design' | 'slides'>('design');
+  let showSlideLayoutMenu = $state(false);
+  let activeSlideEditId = $state<number | null>(null);
   let ctxMenu = $state<{ x: number; y: number } | null>(null);
   let openSections = $state({
     layout: true,
@@ -98,6 +108,72 @@
   function closeFloatingMenus() {
     ctxMenu = null;
     showLabMenu = false;
+    showSlideLayoutMenu = false;
+  }
+
+  function focusSlideInEditor(slideId: number) {
+    if (!engine) return;
+    activeSlideEditId = slideId;
+    engine.selectNode(slideId, false);
+    animateCameraToNode(slideId, false);
+    syncUiIfNeeded();
+  }
+
+  function addSlideFromLayout(layout: SlideLayoutId) {
+    if (!engine) return;
+    showSlideLayoutMenu = false;
+    const nextNum = framesList.length + 1;
+    const dsl = buildSlideDsl(layout, nextNum, theme === 'dark');
+    engine.runDsl(dsl, 'append', false);
+    syncUiIfNeeded(true);
+    const updatedFrames = engine.getFrames();
+    framesList = updatedFrames;
+    const newest = updatedFrames[updatedFrames.length - 1];
+    if (newest) {
+      focusSlideInEditor(newest.id);
+    }
+    saveCurrentProjectToStore();
+  }
+
+  function duplicateSlideById(slideId: number) {
+    if (!engine) return;
+    engine.selectNode(slideId, false);
+    engine.duplicateSelected();
+    syncUiIfNeeded(true);
+    framesList = engine.getFrames();
+    saveCurrentProjectToStore();
+  }
+
+  function deleteSlideById(slideId: number) {
+    if (!engine) return;
+    engine.selectNode(slideId, false);
+    engine.deleteSelected();
+    syncUiIfNeeded(true);
+    framesList = engine.getFrames();
+    if (activeSlideEditId === slideId) {
+      activeSlideEditId = framesList[0]?.id ?? null;
+    }
+    saveCurrentProjectToStore();
+  }
+
+  function startSlidesPresentation() {
+    presentDeviceId = 'none';
+    startPlayDemo();
+  }
+
+  function handleExportDeckHtml() {
+    if (!engine) return;
+    const slides = engine.getFrames();
+    if (slides.length === 0) return;
+    const fullSvg = engine.exportSvg();
+    const html = buildStandaloneDeckHtml(ui?.project_name ?? 'Presentation', fullSvg, slides);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${(ui?.project_name ?? 'presentation').replace(/\s+/g, '_').toLowerCase()}_deck.html`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
   let theme = $state<'dark' | 'light'>(
     typeof window !== 'undefined' && localStorage.getItem('simpledesain_theme') === 'light'
@@ -500,7 +576,7 @@
   }
 
   async function createProjectFromTemplate(
-    tplId: 'blank' | 'demo' | 'login-mobile' | 'web-dashboard'
+    tplId: 'blank' | 'demo' | 'slides-deck' | 'login-mobile' | 'web-dashboard'
   ) {
     if (!engine) return;
     const id = generateProjectId();
@@ -510,16 +586,25 @@
       engine.clearCanvas();
       title = `Untitled ${projects.filter((p) => !p.trashed).length + 1}`;
       engine.setProjectName(title);
+      studioMode = 'design';
+    } else if (tplId === 'slides-deck') {
+      engine.clearCanvas();
+      title = 'Pitch Deck Presentation';
+      engine.setProjectName(title);
+      engine.runDsl(buildStarterDeckDsl(), 'replace', false);
+      studioMode = 'slides';
     } else if (tplId === 'demo') {
       engine.resetDemo();
       title = 'Mobile App Prototype';
       engine.setProjectName(title);
+      studioMode = 'design';
     } else {
       const tpl = CODE_TEMPLATES.find((t) => t.id === tplId);
       engine.clearCanvas();
       title = tpl?.label.replace(/\s*\(Flat\)/, '') ?? 'New Design';
       engine.setProjectName(title);
       if (tpl) engine.runDsl(tpl.code, 'replace', false);
+      studioMode = 'design';
     }
 
     const rec: ProjectRecord = {
@@ -541,7 +626,18 @@
       const r = stageEl.getBoundingClientRect();
       stageSize = { w: r.width || 1280, h: r.height || 760 };
       engine.resizeViewport(r.width, r.height);
-      if (tplId !== 'blank') engine.zoomToFit();
+      if (tplId === 'slides-deck') {
+        const fl = engine.getFrames();
+        framesList = fl;
+        if (fl[0]) {
+          activeSlideEditId = fl[0].id;
+          animateCameraToNode(fl[0].id, false);
+        } else {
+          engine.zoomToFit();
+        }
+      } else if (tplId !== 'blank') {
+        engine.zoomToFit();
+      }
       syncUiIfNeeded(true);
     });
   }
@@ -1471,6 +1567,29 @@
         />
       </div>
 
+      <div class="mode-switch" title="Beralih antara UI Design & Presentation Slides">
+        <button
+          class={['mode-switch-btn', studioMode === 'design' && 'active']}
+          onclick={() => (studioMode = 'design')}
+        >
+          Design
+        </button>
+        <button
+          class={['mode-switch-btn', studioMode === 'slides' && 'active']}
+          onclick={() => {
+            studioMode = 'slides';
+            if (engine) {
+              framesList = engine.getFrames();
+              if (framesList.length > 0 && !activeSlideEditId) {
+                activeSlideEditId = framesList[0].id;
+              }
+            }
+          }}
+        >
+          Slides
+        </button>
+      </div>
+
       <div class="tool-strip">
         {#each TOOLS as t}
           <button
@@ -1554,13 +1673,13 @@
 
       <button
         class="action-btn primary"
-        title="Play Demo Presentasi Interaktif"
-        onclick={startPlayDemo}
+        title={studioMode === 'slides' ? 'Presentasikan Slide (16:9 Fullscreen)' : 'Play Demo Presentasi Interaktif'}
+        onclick={() => (studioMode === 'slides' ? startSlidesPresentation() : startPlayDemo())}
       >
         <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
           <path d="M2 1.5l7 3.5-7 3.5V1.5z" />
         </svg>
-        <span>Play</span>
+        <span>{studioMode === 'slides' ? 'Present' : 'Play'}</span>
       </button>
 
       <button
@@ -1691,9 +1810,125 @@
       presentMode && 'present-mode'
     ]}
   >
-    <!-- LEFT: LAYERS -->
+    <!-- LEFT: LAYERS OR SLIDES FILMSTRIP -->
     {#if !presentMode}
     <aside class="sidebar-left">
+      {#if studioMode === 'slides'}
+        <div class="panel-header">
+          <span>Slides ({framesList.length})</span>
+          <div class="toolbar-dropdown-wrap">
+            <button
+              class="action-btn primary"
+              style="height: 22px; padding: 0 8px; font-size: 10.5px;"
+              onclick={(e) => {
+                e.stopPropagation();
+                showSlideLayoutMenu = !showSlideLayoutMenu;
+                showLabMenu = false;
+                ctxMenu = null;
+              }}
+            >
+              + Slide
+            </button>
+
+            {#if showSlideLayoutMenu}
+              <!-- svelte-ignore a11y_click_events_have_key_events -->
+              <!-- svelte-ignore a11y_no_static_element_interactions -->
+              <div class="toolbar-dropdown-menu slide-layout-menu" onclick={(e) => e.stopPropagation()}>
+                {#each SLIDE_LAYOUTS as lay (lay.id)}
+                  <button
+                    class="slide-layout-item"
+                    onclick={() => addSlideFromLayout(lay.id)}
+                  >
+                    <strong>{lay.label}</strong>
+                    <span>{lay.desc}</span>
+                  </button>
+                {/each}
+              </div>
+            {/if}
+          </div>
+        </div>
+
+        <div class="slide-filmstrip">
+          {#if framesList.length === 0}
+            <div class="slide-empty-hint">
+              <p>Belum ada slide 16:9.</p>
+              <button class="action-btn primary" onclick={() => addSlideFromLayout('title')}>
+                + Buat Slide Pertama
+              </button>
+            </div>
+          {:else}
+            {#each framesList as sl, idx (sl.id)}
+              <!-- svelte-ignore a11y_click_events_have_key_events -->
+              <!-- svelte-ignore a11y_no_static_element_interactions -->
+              <div
+                class={[
+                  'slide-thumb-card',
+                  (activeSlideEditId === sl.id || primarySelected?.id === sl.id) && 'active'
+                ]}
+                onclick={() => focusSlideInEditor(sl.id)}
+              >
+                <div class="slide-thumb-num">{String(idx + 1).padStart(2, '0')}</div>
+                <div class="slide-thumb-body">
+                  <div
+                    class="slide-thumb-preview"
+                    style={`background: ${sl.fill_hex || '#ffffff'};`}
+                  >
+                    <span
+                      class="slide-thumb-preview-title"
+                      style={`color: ${hexToRgb01(sl.fill_hex || '#ffffff')[0] < 0.45 ? '#f8fafc' : '#111827'};`}
+                    >
+                      {sl.name}
+                    </span>
+                  </div>
+                  <div class="slide-thumb-meta">
+                    <span>{Math.round(sl.w)}×{Math.round(sl.h)}</span>
+                    <div class="slide-thumb-actions" onclick={(e) => e.stopPropagation()}>
+                      <button
+                        class="icon-btn-tiny"
+                        title="Duplicate Slide"
+                        onclick={() => duplicateSlideById(sl.id)}
+                      >
+                        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                          <rect x="5" y="5" width="8" height="8" rx="1" />
+                          <path d="M3 11V3.5A.5.5 0 013.5 3H11" />
+                        </svg>
+                      </button>
+                      <button
+                        class="icon-btn-tiny"
+                        title="Delete Slide"
+                        onclick={() => deleteSlideById(sl.id)}
+                      >
+                        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                          <path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {/each}
+          {/if}
+        </div>
+
+        <div class="slide-panel-footer">
+          <button
+            class="action-btn primary"
+            style="flex: 1; justify-content: center;"
+            disabled={framesList.length === 0}
+            onclick={startSlidesPresentation}
+          >
+            Present 16:9
+          </button>
+          <button
+            class="action-btn"
+            title="Ekspor seluruh slide menjadi presentasi HTML5 mandiri (mendukung Print / PDF)"
+            disabled={framesList.length === 0}
+            onclick={handleExportDeckHtml}
+          >
+            Export Deck
+          </button>
+        </div>
+      {:else}
       <div class="panel-header">
         <span>Layers ({(ui?.total_nodes ?? 0).toLocaleString('id-ID')})</span>
         <div style="display:flex; align-items:center; gap:2px;">
@@ -1903,6 +2138,7 @@
           </div>
         {/if}
       </div>
+      {/if}
     </aside>
     {/if}
 
@@ -2085,6 +2321,15 @@
             }
           }}
         ></textarea>
+      {/if}
+
+      {#if presentMode && framesList.length > 1}
+        <div class="present-progress-track">
+          <div
+            class="present-progress-fill"
+            style={`width: ${(((activeSlideIdx >= 0 ? activeSlideIdx : 0) + 1) / framesList.length) * 100}%;`}
+          ></div>
+        </div>
       {/if}
 
       {#if !presentMode}

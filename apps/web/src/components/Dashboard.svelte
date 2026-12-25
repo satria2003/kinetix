@@ -7,7 +7,9 @@
     onToggleTheme: () => void;
     onGoLanding: () => void;
     onOpenProject: (id: string) => void;
-    onCreateFromTemplate: (templateId: 'blank' | 'demo' | 'login-mobile' | 'web-dashboard') => void;
+    onCreateFromTemplate: (
+      templateId: 'blank' | 'demo' | 'slides-deck' | 'login-mobile' | 'web-dashboard'
+    ) => void;
     onImportJsonFile: (file: File) => void;
     onToggleStar: (id: string) => void;
     onDuplicateProject: (id: string) => void;
@@ -41,11 +43,12 @@
   let importInputEl = $state<HTMLInputElement | undefined>(undefined);
 
   const STARTER_CARDS: {
-    id: 'blank' | 'demo' | 'login-mobile' | 'web-dashboard';
+    id: 'blank' | 'demo' | 'slides-deck' | 'login-mobile' | 'web-dashboard';
     title: string;
     subtitle: string;
   }[] = [
     { id: 'blank', title: 'Blank Canvas', subtitle: 'Kanvas kosong tak terbatas' },
+    { id: 'slides-deck', title: 'Presentation Deck', subtitle: '4 Slide 16:9 siap presentasi' },
     { id: 'demo', title: 'Mobile App Prototype', subtitle: '2 Frame + Link interaktif' },
     { id: 'login-mobile', title: 'Mobile Login', subtitle: 'Auto-layout layar masuk' },
     { id: 'web-dashboard', title: 'Web Dashboard', subtitle: 'Layout desktop 960×600' }
@@ -277,6 +280,11 @@
                   {#if tpl.id === 'blank'}
                     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
                       <path d="M8 3.5v9M3.5 8h9" />
+                    </svg>
+                  {:else if tpl.id === 'slides-deck'}
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                      <rect x="1.8" y="3" width="12.4" height="8.5" rx="1.2" />
+                      <path d="M5 13.5h6M8 11.5v2" />
                     </svg>
                   {:else if tpl.id === 'demo'}
                     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
