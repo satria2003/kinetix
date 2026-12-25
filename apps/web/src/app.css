@@ -2354,15 +2354,117 @@ textarea {
   color: var(--text-muted);
 }
 
+/* True Fullscreen Edge-to-Edge Presentation Shell */
+.studio-shell.is-presenting {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  grid-template-rows: 1fr;
+  z-index: 100;
+  background: #090a0e;
+}
+
+/* Auto-Hiding Floating Presentation Control Pill */
+.present-floating-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 120;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(15, 17, 24, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.present-floating-hud.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, 10px);
+  pointer-events: none;
+}
+
+.present-hud-btn {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f4f5;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.present-hud-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.present-hud-btn.active {
+  border-color: #0d99ff;
+  background: rgba(13, 153, 255, 0.22);
+}
+
+.present-hud-btn.primary {
+  background: #0d99ff;
+  border-color: #0d99ff;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.present-hud-btn.primary:hover {
+  background: #0b87e3;
+}
+
+.present-hud-counter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #d4d4d8;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+.present-hud-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  margin: 0 2px;
+}
+
+.present-hud-select {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f4f5;
+  font-size: 11px;
+  outline: none;
+  cursor: pointer;
+}
+
+.present-hud-select option,
+.present-hud-select optgroup {
+  background: #14161f;
+  color: #f4f4f5;
+}
+
 /* Presentation Bottom Progress Bar */
 .present-progress-track {
-  position: absolute;
+  position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   height: 3px;
-  background: color-mix(in srgb, var(--border) 60%, transparent);
-  z-index: 30;
+  background: rgba(255, 255, 255, 0.12);
+  z-index: 125;
   pointer-events: none;
 }
 

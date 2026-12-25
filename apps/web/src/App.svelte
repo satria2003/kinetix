@@ -76,6 +76,38 @@
   let showSlideLayoutMenu = $state(false);
   let activeSlideEditId = $state<number | null>(null);
   let ctxMenu = $state<{ x: number; y: number } | null>(null);
+  let presentHudVisible = $state(true);
+  let isBrowserFullscreen = $state(false);
+  let presentHudTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function bumpPresentHud() {
+    if (!presentMode) return;
+    presentHudVisible = true;
+    if (presentHudTimer) clearTimeout(presentHudTimer);
+    presentHudTimer = setTimeout(() => {
+      if (presentMode) presentHudVisible = false;
+    }, 2200);
+  }
+
+  function toggleBrowserFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement
+        .requestFullscreen?.()
+        .then(() => {
+          isBrowserFullscreen = true;
+          if (activeSlideId !== null) fitActiveSlideAfterLayout(activeSlideId, true);
+        })
+        .catch(() => {});
+    } else {
+      document
+        .exitFullscreen?.()
+        .then(() => {
+          isBrowserFullscreen = false;
+          if (activeSlideId !== null) fitActiveSlideAfterLayout(activeSlideId, true);
+        })
+        .catch(() => {});
+    }
+  }
   let openSections = $state({
     layout: true,
     fill: true,
@@ -159,6 +191,15 @@
   function startSlidesPresentation() {
     presentDeviceId = 'none';
     startPlayDemo();
+    if (!document.fullscreenElement) {
+      document.documentElement
+        .requestFullscreen?.()
+        .then(() => {
+          isBrowserFullscreen = true;
+          if (activeSlideId !== null) fitActiveSlideAfterLayout(activeSlideId, true);
+        })
+        .catch(() => {});
+    }
   }
 
   function handleExportDeckHtml() {
@@ -371,7 +412,7 @@
     rgb: [number, number, number];
   } => {
     if (!presentMode) return { mode: 'grid', rgb: [1, 1, 1] };
-    if (!isDeviceFrameActive) return { mode: 'clean-stage', rgb: [1, 1, 1] };
+    if (!isDeviceFrameActive) return { mode: 'custom-rgb', rgb: [0.035, 0.04, 0.055] };
     const fr = activeSlideObj;
     if (fr && activeDevice.group === 'mobile' && fr.h >= fr.w) {
       return { mode: 'custom-rgb', rgb: hexToRgb01(fr.fill_hex) };
@@ -735,7 +776,7 @@
 
     const bounds = canvasEl.getBoundingClientRect();
     engine.resizeViewport(bounds.width, bounds.height);
-    let pad = 56;
+    let pad = presentMode ? 0 : 56;
     if (isDeviceFrameActive) {
       if (activeDevice.group === 'mobile') {
         pad = activeDevice.camera === 'classic' ? -1 : -26;
@@ -813,16 +854,26 @@
     flashHotspots = [];
     canvasCursor = 'default';
     engine.setPresentFrame(startId);
+    bumpPresentHud();
 
     fitActiveSlideAfterLayout(startId, true);
   }
 
   function exitPlayDemo() {
     cancelAnimationFrame(cameraAnimId);
+    if (presentHudTimer) {
+      clearTimeout(presentHudTimer);
+      presentHudTimer = null;
+    }
     presentMode = false;
+    presentHudVisible = true;
     flashHotspots = [];
     presentHistory = [];
     engine?.setPresentFrame(0);
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+      isBrowserFullscreen = false;
+    }
     if (engine && savedEditorViewport) {
       const sv = savedEditorViewport;
       savedEditorViewport = null;
@@ -1019,6 +1070,9 @@
       } else if (e.key === 'Backspace') {
         e.preventDefault();
         goBackSlide();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleBrowserFullscreen();
       }
       return;
     }
@@ -1439,6 +1493,15 @@
   onkeyup={handleWindowKeyUp}
   onpaste={handleWindowPaste}
   onclick={closeFloatingMenus}
+  onpointermove={() => {
+    if (presentMode) bumpPresentHud();
+  }}
+  onfullscreenchange={() => {
+    isBrowserFullscreen = Boolean(document.fullscreenElement);
+    if (presentMode && activeSlideId !== null) {
+      fitActiveSlideAfterLayout(activeSlideId, true);
+    }
+  }}
 />
 
 {#if viewScreen === 'landing'}
@@ -1466,85 +1529,12 @@
   />
 {/if}
 
-<div class="studio-shell" style={viewScreen !== 'editor' ? 'display: none;' : ''}>
-  <!-- TOPBAR / PRESENTATION BAR -->
-  {#if presentMode}
-    <header class="present-bar">
-      <div class="topbar-group">
-        <button
-          class="action-btn"
-          disabled={presentHistory.length === 0}
-          onclick={goBackSlide}
-        >
-          Back
-        </button>
-        <span class="present-slide-label">{activeSlideName}</span>
-      </div>
-
-      <div class="topbar-group">
-        <button class="action-btn" title="Slide Sebelumnya (←)" onclick={() => stepSlide(-1)}>
-          Prev
-        </button>
-        <span class="present-slide-counter">
-          {activeSlideIdx >= 0 ? activeSlideIdx + 1 : 1} / {Math.max(1, framesList.length)}
-        </span>
-        <button class="action-btn" title="Slide Berikutnya (→ / Space)" onclick={() => stepSlide(1)}>
-          Next
-        </button>
-      </div>
-
-      <div class="topbar-group">
-        <select
-          class="code-select"
-          value={presentDeviceId}
-          title="Pilih Perangkat Preview (HP / Tablet / Desktop)"
-          onchange={(e) => {
-            presentDeviceId = (e.currentTarget as HTMLSelectElement).value;
-            deviceLandscape = false;
-            if (activeSlideId !== null) fitActiveSlideAfterLayout(activeSlideId, true);
-          }}
-        >
-          <option value="none">Canvas (Fit)</option>
-          <optgroup label="Mobile">
-            {#each DEVICE_PRESETS.filter((d) => d.group === 'mobile') as dev}
-              <option value={dev.id}>{dev.label}</option>
-            {/each}
-          </optgroup>
-          <optgroup label="Tablet">
-            {#each DEVICE_PRESETS.filter((d) => d.group === 'tablet') as dev}
-              <option value={dev.id}>{dev.label}</option>
-            {/each}
-          </optgroup>
-          <optgroup label="Desktop / Laptop">
-            {#each DEVICE_PRESETS.filter((d) => d.group === 'desktop') as dev}
-              <option value={dev.id}>{dev.label}</option>
-            {/each}
-          </optgroup>
-        </select>
-
-        {#if activeDevice.group === 'mobile' || activeDevice.group === 'tablet'}
-          <button
-            class="action-btn"
-            title="Putar Portrait / Landscape"
-            onclick={() => {
-              deviceLandscape = !deviceLandscape;
-              if (activeSlideId !== null) fitActiveSlideAfterLayout(activeSlideId, true);
-            }}
-          >
-            {deviceLandscape ? 'Landscape' : 'Portrait'}
-          </button>
-        {/if}
-
-        <button
-          class={['action-btn', flashHotspots.length > 0 && 'toggle-on']}
-          onclick={triggerHotspotFlash}
-        >
-          Hotspots
-        </button>
-        <button class="action-btn primary" onclick={exitPlayDemo}>Exit (Esc)</button>
-      </div>
-    </header>
-  {:else}
+<div
+  class={['studio-shell', presentMode && 'is-presenting']}
+  style={viewScreen !== 'editor' ? 'display: none;' : ''}
+>
+  <!-- TOPBAR (Hidden in Fullscreen Presentation Mode — replaced by auto-hiding floating pill!) -->
+  {#if !presentMode}
   <header class="topbar">
     <div class="topbar-group">
       <div class="brand-badge">
@@ -2321,6 +2311,93 @@
             }
           }}
         ></textarea>
+      {/if}
+
+      {#if presentMode}
+        <!-- AUTO-HIDING FLOATING FULLSCREEN PRESENTATION HUD -->
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div
+          class={['present-floating-hud', !presentHudVisible && 'is-hidden']}
+          onpointerenter={() => {
+            if (presentHudTimer) clearTimeout(presentHudTimer);
+            presentHudVisible = true;
+          }}
+          onpointerleave={bumpPresentHud}
+        >
+          {#if presentHistory.length > 0}
+            <button class="present-hud-btn" onclick={goBackSlide}>Back</button>
+          {/if}
+          <button class="present-hud-btn" title="Slide Sebelumnya (←)" onclick={() => stepSlide(-1)}>
+            Prev
+          </button>
+          <span class="present-hud-counter">
+            {activeSlideIdx >= 0 ? activeSlideIdx + 1 : 1} / {Math.max(1, framesList.length)}
+          </span>
+          <button class="present-hud-btn" title="Slide Berikutnya (→ / Space)" onclick={() => stepSlide(1)}>
+            Next
+          </button>
+
+          <div class="present-hud-sep"></div>
+
+          <select
+            class="present-hud-select"
+            value={presentDeviceId}
+            title="Mode Tampilan (Fullscreen 16:9 / HP / Tablet / Desktop)"
+            onchange={(e) => {
+              presentDeviceId = (e.currentTarget as HTMLSelectElement).value;
+              deviceLandscape = false;
+              if (activeSlideId !== null) fitActiveSlideAfterLayout(activeSlideId, true);
+            }}
+          >
+            <option value="none">Fullscreen (16:9)</option>
+            <optgroup label="Mobile">
+              {#each DEVICE_PRESETS.filter((d) => d.group === 'mobile') as dev}
+                <option value={dev.id}>{dev.label}</option>
+              {/each}
+            </optgroup>
+            <optgroup label="Tablet">
+              {#each DEVICE_PRESETS.filter((d) => d.group === 'tablet') as dev}
+                <option value={dev.id}>{dev.label}</option>
+              {/each}
+            </optgroup>
+            <optgroup label="Desktop / Laptop">
+              {#each DEVICE_PRESETS.filter((d) => d.group === 'desktop') as dev}
+                <option value={dev.id}>{dev.label}</option>
+              {/each}
+            </optgroup>
+          </select>
+
+          {#if activeDevice.group === 'mobile' || activeDevice.group === 'tablet'}
+            <button
+              class="present-hud-btn"
+              onclick={() => {
+                deviceLandscape = !deviceLandscape;
+                if (activeSlideId !== null) fitActiveSlideAfterLayout(activeSlideId, true);
+              }}
+            >
+              {deviceLandscape ? 'Landscape' : 'Portrait'}
+            </button>
+          {/if}
+
+          <button
+            class="present-hud-btn"
+            title="Toggle OS Fullscreen (F)"
+            onclick={toggleBrowserFullscreen}
+          >
+            {isBrowserFullscreen ? 'Windowed' : 'Fullscreen'}
+          </button>
+
+          <button
+            class={['present-hud-btn', flashHotspots.length > 0 && 'active']}
+            onclick={triggerHotspotFlash}
+          >
+            Hotspots
+          </button>
+
+          <button class="present-hud-btn primary" onclick={exitPlayDemo}>
+            Exit (Esc)
+          </button>
+        </div>
       {/if}
 
       {#if presentMode && framesList.length > 1}
